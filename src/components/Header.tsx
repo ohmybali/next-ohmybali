@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
-import { PortableText, type SanityDocument } from "next-sanity";
+import { PortableText } from "next-sanity";
 import Navlink from "./Navlink";
 import Burger from "./Burger";
 import Image from "next/image";
 
-export default function Header({posts, body, eng}: {posts: SanityDocument[], body: any, eng: boolean}) {
+export default function Header({posts, body, eng}: {posts: any[], body: any, eng: boolean}) {
   const [ready, setReady] = useState(false);
   const [scrollY, setScrollY] = useState(0);
   const [windowHeight, setWindowHeight] = useState(128);
@@ -13,9 +13,9 @@ export default function Header({posts, body, eng}: {posts: SanityDocument[], bod
   const [isDirectionsOpen, setIsDirectionsOpen] = useState(false);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
     setReady(true);
     setWindowHeight(window.innerHeight);
+    window.scrollTo(0, 0);
     const handleScroll = () => setScrollY(window.scrollY);
     const handleResize = () => setWindowHeight(window.innerHeight);
 
@@ -37,6 +37,7 @@ export default function Header({posts, body, eng}: {posts: SanityDocument[], bod
       ${ready ? 'translate-y-0' : '-translate-y-16'}
       ${scrollY > windowHeight-64 ? 'bg-black' : ''}
       `}>
+      
       <div className={`
           absolute flex justify-center items-center flex-col max-w-1/2 transition-all duration-300 ease-in
           ${scrollY > 0 ? 'left-4 top-2 mr-4' : 'left-1/2 top-[50vh] -translate-x-1/2 -translate-y-1/2'}
@@ -53,7 +54,7 @@ export default function Header({posts, body, eng}: {posts: SanityDocument[], bod
         <div className={`absolute top-full text-center transition-opacity 
           ${ready ? '' : 'hidden'}
           ${scrollY > 0 ? 'opacity-0' : 'opacity-100'}`}>
-          <div className="font-[600] text-base sm:text-xl text-center w-full">{Array.isArray(body) && <PortableText value={body} />}</div>
+          <div className="font-semibold text-base sm:text-xl text-center w-full">{Array.isArray(body) && <PortableText value={body} />}</div>
         </div>
       </div>
 
@@ -63,11 +64,13 @@ export default function Header({posts, body, eng}: {posts: SanityDocument[], bod
           <li className="relative">
             <div className="group hover:bg-black rounded-t-lg">
               <Navlink txt={`${eng ? 'Our Directions' : 'Наши направления'}`} link='none'/>
-              <ul className="flex-col gap-2 p-4 w-full opacity-0 absolute hidden top-full left-0 z-50 group-hover:flex group-hover:opacity-100 transition-[opacity] delay-300 ease-in rounded-b-lg bg-black">
-                {posts.map((post) => (
-                  eng ? <li key={post._id}><Navlink txt={post.title_en} link={`#${post.title_en}`}/></li>
-                  :
-                  <li key={post._id}><Navlink txt={post.title_ru} link={`#${post.title_ru}`}/></li>
+              <ul className="flex-col gap-2 p-4 w-full opacity-0 absolute hidden top-full left-0 z-50 group-hover:flex group-hover:opacity-100 transition-opacity delay-300 ease-in rounded-b-lg bg-black">
+                {posts.map((post, index) => (
+                  <li key={post._id || index}>
+                    <Navlink 
+                      txt={eng ? post.title_en : post.title_ru} 
+                      link={`#${eng ? post.title_en : post.title_ru}`} />
+                  </li>
                 ))}
               </ul>
             </div>
@@ -88,10 +91,12 @@ export default function Header({posts, body, eng}: {posts: SanityDocument[], bod
             <div className="group rounded-t-lg">
               <Navlink txt={`${eng ? 'Our Directions' : 'Наши направления'}`} link='none' onClick={handleDirectionsClick} />
               <ul className={`w-full ml-4 h-0 transition-[height] delay-300 ease-in ${isDirectionsOpen ? 'block h-auto' : 'hidden h-0'}`}>
-                {posts.map((post) => (
-                  eng ? <li key={post._id}><Navlink txt={post.title_en} link={`#${post.title_en}`} /></li>
-                  :
-                  <li key={post._id}><Navlink txt={post.title_ru} link={`#${post.title_ru}`} /></li>
+                {posts.map((post, index) => (
+                  <li key={post._id || index}>
+                    <Navlink 
+                      txt={eng ? post.title_en : post.title_ru} 
+                      link={`#${eng ? post.title_en : post.title_ru}`} />
+                  </li>
                 ))}
               </ul>
             </div>

@@ -7,7 +7,7 @@ type ChildProps = {
   telegram: string,
 }
 
-export default function Left({instagram, whatsapp, telegram}: ChildProps){ {
+export default function Left({instagram, whatsapp, telegram}: ChildProps) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     ready !== true && setReady(true);

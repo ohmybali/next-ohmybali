@@ -9,6 +9,7 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Left from "@/components/Left";
 import Right from "@/components/Right";
+import { title } from "process";
 
 const POSTS_QUERY = `*[ _type == "directions" ]{_id, title_ru, image, content_ru, order} | order(order asc)`;
 const MAIN_QUERY = `*[_type == "mainType" ]{_id, title_ru, image, content_ru} | order(_createdAt desc)`;
@@ -18,27 +19,40 @@ const EXTERNAL_LINKS_QUERY = '*[_type == "externalLinks"]{_id, instagram, whatsa
 export const dynamic = "force-dynamic"; 
 
 export default async function Home() {
-  let odd: boolean = false;
   const posts = await client.fetch<SanityDocument[]>(POSTS_QUERY);
   const main = await client.fetch<SanityDocument[]>(MAIN_QUERY);
   const contacts = await client.fetch<SanityDocument[]>(CONTACTS_QUERY);
   const externalLinks = await client.fetch<SanityDocument[]>(EXTERNAL_LINKS_QUERY);
+  
   const main_hero = main[1];
   const aboutUs = main[0];
   const mission = main[3];
   const whyus = main[2];
+  const links = externalLinks?.[0];
+
+  const cleanPosts = posts.map(post =>({
+    _id: post.id,
+    title_ru: post.title_ru || "",
+    title_en: post.title_en || "",
+  }));
 
   return (
     <main>
-      <Header posts={posts} body={main_hero.content_ru} eng={false} />
-      <Left instagram={externalLinks[0].instagram} whatsapp={externalLinks[0].whatsapp} telegram={externalLinks[0].telegram} />
+      <Header posts={cleanPosts} body={main_hero.content_ru} eng={false} />
+      {links && (
+        <Left
+          instagram={links.instagram}
+          whatsapp={links.whatsapp}
+          telegram={links.telegram}
+        />
+      )}
       <Right />
       <Hero img={main_hero.image} />
       <AboutUs id={aboutUs.title_ru} img={aboutUs.image} body={aboutUs.content_ru} id2={mission.title_ru} img2={mission.image} body2={mission.content_ru} />
 
-      {posts.map((post) => (
+      {posts.map((post, index) => (
         <div key={post._id}>
-          <Ohmy id={post.title_ru} odd={odd = !odd} img={post.image} body={post.content_ru} />
+          <Ohmy id={post.title_ru} odd={index % 2 !== 1} img={post.image} body={post.content_ru} />
         </div>
       ))}
 
