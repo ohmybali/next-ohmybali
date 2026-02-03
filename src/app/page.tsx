@@ -13,6 +13,7 @@ import Right from "@/components/Right";
 const POSTS_QUERY = `*[ _type == "directions" ]{_id, title_ru, image, content_ru, order} | order(order asc)`;
 const MAIN_QUERY = `*[_type == "mainType" ]{_id, title_ru, image, content_ru} | order(_createdAt desc)`;
 const CONTACTS_QUERY = `*[_type == "contactsType" ]{_id, content_ru, order} | order(order asc)`;
+const EXTERNAL_LINKS_QUERY = '*[_type == "externalLinks"]{_id, instagram, whatsapp, telegram}';
 
 export const dynamic = "force-dynamic"; 
 
@@ -21,6 +22,7 @@ export default async function Home() {
   const posts = await client.fetch<SanityDocument[]>(POSTS_QUERY);
   const main = await client.fetch<SanityDocument[]>(MAIN_QUERY);
   const contacts = await client.fetch<SanityDocument[]>(CONTACTS_QUERY);
+  const externalLinks = await client.fetch<SanityDocument[]>(EXTERNAL_LINKS_QUERY);
   const main_hero = main[1];
   const aboutUs = main[0];
   const mission = main[3];
@@ -29,7 +31,7 @@ export default async function Home() {
   return (
     <main>
       <Header posts={posts} body={main_hero.content_ru} eng={false} />
-      <Left />
+      <Left instagram={externalLinks[0].instagram} whatsapp={externalLinks[0].whatsapp} telegram={externalLinks[0].telegram} />
       <Right />
       <Hero img={main_hero.image} />
       <AboutUs id={aboutUs.title_ru} img={aboutUs.image} body={aboutUs.content_ru} id2={mission.title_ru} img2={mission.image} body2={mission.content_ru} />

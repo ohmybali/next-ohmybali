@@ -1,7 +1,8 @@
 import post from './postType';
 import main from './mainType';
 import contacts from './contactsType';
+import externalLinks from './externalLinks';
 
 export const schemaTypes = [
-  post, main, contacts
+  post, main, contacts, externalLinks
 ]
