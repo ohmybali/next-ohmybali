@@ -9,12 +9,12 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Left from "@/components/Left";
 import Right from "@/components/Right";
-import { title } from "process";
 
 const POSTS_QUERY = `*[ _type == "directions" ]{_id, title_ru, image, content_ru, order} | order(order asc)`;
 const MAIN_QUERY = `*[_type == "mainType" ]{_id, title_ru, image, content_ru} | order(_createdAt desc)`;
 const CONTACTS_QUERY = `*[_type == "contactsType" ]{_id, content_ru, order} | order(order asc)`;
 const EXTERNAL_LINKS_QUERY = '*[_type == "externalLinks"]{_id, instagram, whatsapp, telegram}';
+const ADDRESS_QUERY = '*[_type == "addressType"]{_id, address_en, address_ru}';
 
 export const dynamic = "force-dynamic"; 
 
@@ -23,6 +23,7 @@ export default async function Home() {
   const main = await client.fetch<SanityDocument[]>(MAIN_QUERY);
   const contacts = await client.fetch<SanityDocument[]>(CONTACTS_QUERY);
   const externalLinks = await client.fetch<SanityDocument[]>(EXTERNAL_LINKS_QUERY);
+  const address = await client.fetch<SanityDocument[]>(ADDRESS_QUERY);
   
   const main_hero = main[1];
   const aboutUs = main[0];
@@ -57,7 +58,7 @@ export default async function Home() {
       ))}
 
       <WhyUs id={whyus.title_ru} img={whyus.image} body={whyus.content_ru} />
-      <Footer contacts={contacts} eng={false} />
+      <Footer contacts={contacts} eng={false} address={address} />
     </main>
   );
 }
